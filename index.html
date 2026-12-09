@@ -391,6 +391,41 @@
   .savenote b{color:#a6ecd8}
   .hintx{display:block;margin-top:5px;font-size:9.5px;color:#a9c48a;letter-spacing:-.2px}
 
+  /* ============ 랭킹 ============ */
+  .panel.rank{background:linear-gradient(180deg,#101a2c,#0a0f1a);
+    box-shadow:0 0 0 2px #2f4a7a,0 0 26px rgba(70,130,255,.28),0 10px 30px rgba(0,0,0,.75);max-height:94%;overflow-y:auto}
+  .panel.rank h2{color:#9ec4ff;text-shadow:0 2px 0 #16305a}
+  .panel.rank p{color:#9fb3cf}
+  .clrbig{font-family:var(--num);font-size:24px;color:#ffe27a;margin:3px 0 5px;letter-spacing:-1px;text-shadow:0 0 10px rgba(255,207,63,.45)}
+  .rklist{margin:6px 0 3px;max-height:42vh;overflow-y:auto;text-align:left;border:2px solid #0a0503;background:#0b1420}
+  .rkrow{display:flex;align-items:center;gap:6px;padding:4px 6px;font-size:10.5px;color:#cdd9e8;border-bottom:1px solid #182438}
+  .rkrow:nth-child(odd){background:rgba(255,255,255,.02)}
+  .rkrow b{font-family:var(--num);font-size:8px;color:#7891b3;width:18px;flex:0 0 auto;text-align:right}
+  .rkrow.top1 b{color:#ffd75a}
+  .rkrow.top2 b{color:#d7e3f2}
+  .rkrow.top3 b{color:#e0a56a}
+  .rkrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eaf2ff}
+  .rkrow .lv{flex:0 0 auto;font-size:9px;color:#8aa4c8;letter-spacing:-.3px}
+  .rkrow .tm{flex:0 0 auto;font-family:var(--num);font-size:9px;color:#9ec4ff}
+  .rkempty{padding:14px 8px;font-size:10.5px;color:#8aa4c8;text-align:center;line-height:1.55}
+  .rkfoot{display:flex;gap:6px;margin-top:5px}
+  .rkfoot button,.rkfoot a{flex:1;display:block;padding:8px 4px 7px;font-family:var(--pix);font-size:11px;text-align:center;text-decoration:none;
+    color:#0a1626;background:linear-gradient(180deg,#bfe0ff,#6aa6ea);border:2px solid #0a0503;box-shadow:0 2px 0 #0a0503;cursor:pointer}
+  .rkfoot button.sub2{background:linear-gradient(180deg,#3d4f66,#22303f);color:#bcd2e8}
+  .rkfoot button:active,.rkfoot a:active{transform:translateY(2px);box-shadow:0 0 0 #0a0503}
+  .nickrow{display:flex;gap:5px;margin:9px 0 2px}
+  .nickrow input{flex:1;min-width:0;padding:8px 7px;font-family:var(--pix);font-size:12px;color:#eaf2ff;background:#0b1420;
+    border:2px solid #0a0503;box-shadow:inset 0 0 0 1px #2f4a7a}
+  .nickrow input::placeholder{color:#5e7590;font-size:10px;letter-spacing:-.3px}
+  .nickrow input:focus{outline:none;box-shadow:inset 0 0 0 1px #6aa6ea}
+  .nickgo{flex:0 0 auto;padding:0 11px;font-family:var(--pix);font-size:12px;color:#0a1626;cursor:pointer;
+    background:linear-gradient(180deg,#ffe27a,var(--gold));border:2px solid #0a0503;box-shadow:0 2px 0 #0a0503}
+  .nickgo:disabled{filter:grayscale(.6);opacity:.7}
+  .panel.rank .savefb{color:#8fd8a0}
+  .panel.rank .savefb.err{color:#ff9c86}
+  .panel.rank .savefb.ok{color:#a8f0b2}
+  .rankhint{margin:6px 0 0;font-size:9px;color:#6c86a8;line-height:1.4;letter-spacing:-.2px}
+
 
   @media (max-height:660px){
     .bar .vl{display:none}
@@ -504,6 +539,7 @@
     <button class="tab on" data-tab="hunt"><svg><use href="#i-sword"/></svg>사냥</button>
     <button class="tab" data-tab="craft"><svg><use href="#i-hammer"/></svg>제작<span class="dot"></span></button>
     <button class="tab" data-tab="bag"><svg><use href="#i-bag"/></svg>가방<span class="dot"></span></button>
+    <button class="tab" data-tab="rank" id="tabRank"><svg><use href="#i-star"/></svg>랭킹</button>
   </div>
 
   <div class="modal" id="modalJob">
@@ -537,6 +573,7 @@
       <div class="bwarn" id="balrogWarn"></div>
       <div class="bstats" id="balrogStats"></div>
       <div class="rec2"><span>최단 처치</span><b id="balrogBest">--:--</b></div>
+      <button class="bigbtn sub" id="btnRankFromAsk">🏆 실시간 랭킹 보기</button>
       <button class="bigbtn dangerbtn" id="btnBalrogGo">도전한다</button>
       <button class="bigbtn sub" id="btnBalrogNo">다음에</button>
     </div>
@@ -570,12 +607,31 @@
     </div>
   </div>
 
-  <div class="modal" id="modalReset">
-    <div class="panel">
-      <h2>정말 초기화할까?</h2>
-      <p>지금 기록과 장비가 모두 사라진다.<br>최고 기록은 남는다.<span class="hintx">필요하면 먼저 세이브 코드를 복사해 두자.</span></p>
-      <button class="bigbtn dangerbtn" id="btnResetGo">기록 초기화</button>
-      <button class="bigbtn sub" id="btnResetNo">취소</button>
+  <div class="modal" id="modalRank">
+    <div class="panel rank">
+      <h2>실시간 랭킹</h2>
+      <p>심연의 발록 최단 처치 TOP 20</p>
+      <div class="rklist" id="rankList"><div class="rkempty">불러오는 중…</div></div>
+      <div class="rkfoot">
+        <button id="btnRankRefresh">새로고침</button>
+        <a id="btnGuide" href="#" target="_blank" rel="noopener">공략 보기</a>
+      </div>
+      <button class="bigbtn sub" id="btnRankClose">닫기</button>
+      <p class="rankhint">기록은 발록을 쓰러뜨린 시간(초)이 짧은 순이다. 등록한 기록은 지울 수 없다.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="modalClear">
+    <div class="panel rank">
+      <h2>발록 처치!</h2>
+      <div class="clrbig" id="clearTime">00:00</div>
+      <p id="clearSub"></p>
+      <div class="nickrow">
+        <input id="nickInput" maxlength="16" placeholder="닉네임 1~16자" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="랭킹 닉네임">
+        <button class="nickgo" id="btnRankSubmit">등록</button>
+      </div>
+      <div class="savefb" id="rankMsg"></div>
+      <button class="bigbtn sub" id="btnClearClose">계속하기</button>
     </div>
   </div>
 </div>
@@ -2574,7 +2630,9 @@ var el = {};
  'sheet','sheetTitle','sheetSub','sheetBody','modalJob','modalBalrog','balrogWarn','balrogStats','balrogBest',
  'btnBalrogGo','btnBalrogNo','modalDead','deadTitle','deadTxt','deadBest',
  'btnRespawn','btnNewRun','modalSave','saveOut','saveIn','btnSaveCopy','saveCopyMsg','btnSaveLoad','saveErr','btnSaveClose',
- 'modalReset','btnResetGo','btnResetNo'].forEach(function(id){ el[id] = $(id); });
+ 'modalReset','btnResetGo','btnResetNo',
+ 'tabRank','modalRank','rankList','btnRankRefresh','btnRankClose','btnGuide','btnRankFromAsk',
+ 'modalClear','clearTime','clearSub','nickInput','btnRankSubmit','rankMsg','btnClearClose'].forEach(function(id){ el[id] = $(id); });
 
 var MODE = 'play';
 var TAB = 'hunt';
@@ -2840,7 +2898,9 @@ function handleEvents(){
         if(e.sword) pushLog('심연의 대검 (공격 +48) 획득','y');
         if(e.title) pushLog('칭호 「발록 슬레이어」 획득','y');
         if(TAB==='bag') renderSheet();
-        save(); break;
+        save();
+        openClear(e.time, e.sword, e.title);
+        break;
       case 'balrogfail':
         banner('시간 초과!','발록이 어둠 속으로 사라졌다');
         pushLog('시간 초과! 발록이 어둠 속으로 사라졌다','w');
@@ -2989,7 +3049,11 @@ function setTab(t){
   save();
 }
 document.querySelectorAll('.tab').forEach(function(b){
-  b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); });
+  b.addEventListener('click', function(){
+    var t = b.getAttribute('data-tab');
+    if(t==='rank'){ openRank(); return; }
+    setTab(t);
+  });
 });
 
 /* ================= 시트 입력 ================= */
@@ -3127,6 +3191,146 @@ el.btnSaveLoad.addEventListener('click', function(){ loadSaveCode(); });
 el.btnSaveClose.addEventListener('click', function(){ closeSaveCode(); });
 el.saveOut.addEventListener('click', function(){
   try{ el.saveOut.select(); if(el.saveOut.setSelectionRange) el.saveOut.setSelectionRange(0, String(el.saveOut.value).length); }catch(e){}
+});
+
+/* ================= 랭킹 (Supabase leaderboard) ================= */
+var SB_URL = 'https://bowkokkdjefwgoifbqpc.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvd2tva2tkamVmd2dvaWZicXBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NTA1ODAsImV4cCI6MjExMjMyNjU4MH0.vTzxgeGw2xcWeVWL-krRe68zvZ2jTAIih7s8asMaID0';
+var GUIDE_URL = 'https://asd123asd.tistory.com/58';   /* 티스토리 공략·커뮤니티 글 주소 (비어 있으면 버튼 숨김) */
+var NICK_KEY = 'mc.nick.v1';
+var rankBackMode = 'play', lastClearTime = 0, rankSubmitted = false, rankBusy = false;
+
+function fmtSec(sec){
+  var s = Math.max(0, Math.round(sec));
+  var m = Math.floor(s/60); s = s%60;
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+function escHtml(str){
+  return String(str).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function savedNick(){ try{ return localStorage.getItem(NICK_KEY)||''; }catch(e){ return ''; } }
+function rememberNick(n){ try{ localStorage.setItem(NICK_KEY, n); }catch(e){} }
+function setRankMsg(text, cls){
+  if(!el.rankMsg) return;
+  el.rankMsg.textContent = text || '';
+  el.rankMsg.className = 'savefb' + (cls ? ' '+cls : '');
+}
+function rankHeaders(extra){
+  var h = {'apikey':SB_KEY, 'Authorization':'Bearer '+SB_KEY};
+  if(extra) for(var k in extra) h[k] = extra[k];
+  return h;
+}
+function loadRank(){
+  if(!el.rankList) return;
+  if(!SB_URL || !SB_KEY){
+    el.rankList.innerHTML = '<div class="rkempty">랭킹 서버가 설정되지 않았다.</div>';
+    return;
+  }
+  el.rankList.innerHTML = '<div class="rkempty">불러오는 중…</div>';
+  var url = SB_URL + '/rest/v1/leaderboard?select=nickname,clear_seconds,level,job,created_at'+
+    '&order=clear_seconds.asc,created_at.asc&limit=20';
+  fetch(url, {headers: rankHeaders()}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(rows){
+    renderRank(rows);
+  }).catch(function(){
+    el.rankList.innerHTML = '<div class="rkempty">랭킹을 불러오지 못했다.<br>연결을 확인하고 새로고침을 눌러라.</div>';
+  });
+}
+function renderRank(rows){
+  if(!rows || !rows.length){
+    el.rankList.innerHTML = '<div class="rkempty">아직 등록된 기록이 없다.<br>첫 번째 「발록 슬레이어」가 되어 보자.</div>';
+    return;
+  }
+  var html = '';
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    var cls = i===0 ? ' top1' : (i===1 ? ' top2' : (i===2 ? ' top3' : ''));
+    html += '<div class="rkrow'+cls+'">'+
+      '<b>'+(i+1)+'</b>'+
+      '<span class="nm">'+escHtml(r.nickname)+'</span>'+
+      '<span class="lv">Lv.'+(r.level||1)+' '+escHtml(r.job||'모험가')+'</span>'+
+      '<span class="tm">'+fmtSec(r.clear_seconds)+'</span>'+
+      '</div>';
+  }
+  el.rankList.innerHTML = html;
+}
+function openRank(){
+  if(!S) return;
+  rankBackMode = MODE;
+  el.modalRank.classList.add('on');
+  MODE = 'rank';
+  loadRank();
+}
+function closeRank(){
+  el.modalRank.classList.remove('on');
+  if(rankBackMode==='ask' || rankBackMode==='save' || rankBackMode==='reset'){ MODE = rankBackMode; }
+  else if(rankBackMode==='tab'){ el.sheet.classList.add('on'); MODE = 'tab'; }
+  else { el.sheet.classList.remove('on'); MODE = 'play'; }
+}
+function openClear(sec, sword, gotTitle){
+  lastClearTime = Math.round(Math.max(0.1, sec)*10)/10;
+  rankSubmitted = false;
+  rankBusy = false;
+  el.clearTime.textContent = fmtSec(lastClearTime);
+  var bits = ['Lv.'+S.lv+' '+(S.job ? JOBNAME[S.job] : '생존자')];
+  if(sword) bits.push('심연의 대검 획득');
+  if(gotTitle) bits.push('칭호 「발록 슬레이어」');
+  el.clearSub.innerHTML = bits.join(' · ');
+  el.nickInput.value = savedNick();
+  el.btnRankSubmit.disabled = false;
+  el.btnRankSubmit.textContent = '등록';
+  setRankMsg('', '');
+  rankBackMode = 'play';
+  el.modalClear.classList.add('on');
+  MODE = 'clear';
+}
+function closeClear(){
+  el.modalClear.classList.remove('on');
+  MODE = 'play';
+}
+function submitRank(){
+  if(!S || rankBusy || rankSubmitted) return;
+  var nick = String(el.nickInput.value || '').replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim();
+  if(!nick){ setRankMsg('닉네임을 1~16자로 입력해 주세요.', 'err'); return; }
+  if(nick.length > 16){ setRankMsg('닉네임은 16자까지 가능합니다.', 'err'); return; }
+  if(!(lastClearTime > 0)){ setRankMsg('등록할 기록이 없습니다.', 'err'); return; }
+  rankBusy = true;
+  el.btnRankSubmit.disabled = true;
+  el.btnRankSubmit.textContent = '등록 중';
+  setRankMsg('', '');
+  var sec = Math.round(clamp(lastClearTime, 60, 600));
+  var body = {nickname:nick, clear_seconds:sec, level:S.lv, job:(S.job ? JOBNAME[S.job] : '모험가')};
+  fetch(SB_URL + '/rest/v1/leaderboard', {
+    method:'POST',
+    headers: rankHeaders({'Content-Type':'application/json','Prefer':'return=minimal'}),
+    body: JSON.stringify(body)
+  }).then(function(r){
+    if(r.ok) return null;
+    return r.text().then(function(t){ throw new Error(r.status+' '+t); });
+  }).then(function(){
+    rankSubmitted = true;
+    rankBusy = false;
+    rememberNick(nick);
+    el.btnRankSubmit.textContent = '등록 완료';
+    setRankMsg('랭킹에 등록했다! TOP 20에서 확인해 보자.', 'ok');
+  }).catch(function(){
+    rankBusy = false;
+    el.btnRankSubmit.disabled = false;
+    el.btnRankSubmit.textContent = '등록';
+    setRankMsg('등록에 실패했다. 잠시 후 다시 시도해 주세요.', 'err');
+  });
+}
+if(el.btnRankRefresh) el.btnRankRefresh.addEventListener('click', function(){ loadRank(); });
+if(el.btnRankFromAsk) el.btnRankFromAsk.addEventListener('click', function(){ openRank(); });
+if(el.btnRankClose) el.btnRankClose.addEventListener('click', function(){ closeRank(); });
+if(el.btnClearClose) el.btnClearClose.addEventListener('click', function(){ closeClear(); });
+if(el.btnRankSubmit) el.btnRankSubmit.addEventListener('click', function(){ submitRank(); });
+if(el.nickInput) el.nickInput.addEventListener('keydown', function(e){
+  if(e.key==='Enter'){ e.preventDefault(); submitRank(); }
 });
 
 /* ================= 기록 초기화 확인 ================= */
@@ -3330,6 +3534,10 @@ function boot(){
   W = newWorld(S);
   if(S.torch>0) S.torch = Math.min(S.torch, 38);
   el.mesoIcon.src = ic('coin');
+  if(el.btnGuide){
+    if(GUIDE_URL){ el.btnGuide.href = GUIDE_URL; }
+    else { el.btnGuide.style.display = 'none'; }
+  }
   el.app.dataset.sound = S.sound===false?'0':'1';
   el.sndBtn.classList.toggle('off', S.sound===false);
   el.sndBtn.querySelector('use').setAttribute('href', S.sound===false?'#i-mute':'#i-sound');
